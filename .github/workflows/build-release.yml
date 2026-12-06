@@ -1,4 +1,4 @@
-name: Build & Release (Mobile + TV)
+name: Build Test APKs (Mobile + TV)
 
 on:
   push:
@@ -8,11 +8,11 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
-  cancel-in-progress: false
+  group: test-build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -41,83 +41,25 @@ jobs:
           yes | sdkmanager --licenses > /dev/null
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
 
-      - name: Prepare private signing key
-        env:
-          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
-          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
-          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
-          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+      - name: Prepare local.properties
         run: |
-          set -euo pipefail
-          test -n "$SIGNING_KEYSTORE_BASE64"
-          test -n "$SIGNING_STORE_PASSWORD"
-          test -n "$SIGNING_KEY_ALIAS"
-          test -n "$SIGNING_KEY_PASSWORD"
-          mkdir -p "$GITHUB_WORKSPACE/private-signing"
-          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/private-signing/release.jks"
-          {
-            echo "sdk.dir=$ANDROID_HOME"
-            echo "cmake.dir=$ANDROID_HOME/cmake/3.22.1"
-            echo "storeFile=$GITHUB_WORKSPACE/private-signing/release.jks"
-            echo "keyAlias=$SIGNING_KEY_ALIAS"
-            echo "keyPassword=$SIGNING_KEY_PASSWORD"
-            echo "storePassword=$SIGNING_STORE_PASSWORD"
-          } > local.properties
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          echo "cmake.dir=$ANDROID_HOME/cmake/3.22.1" >> local.properties
 
-      - name: Compute version (Beijing time, UTC+8)
-        id: ver
-        env:
-          UPSTREAM_VERSION: "5.8.7"
-        run: |
-          DATE=$(date -d '8 hours' +%Y%m%d)
-          TIME=$(date -d '8 hours' +%H%M%S)
-          echo "version_name=${UPSTREAM_VERSION}.YouHuYan.${DATE}.${TIME}" >> "$GITHUB_OUTPUT"
-          echo "version_code=$(( $(date +%s) - 1700000000 ))" >> "$GITHUB_OUTPUT"
-
-      - name: Build mobile and TV release APKs
+      - name: Build mobile and TV test APKs
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleLeanbackRelease :app:assembleMobileRelease \
-            -PappVersionName="${{ steps.ver.outputs.version_name }}" \
-            -PappVersionCode="${{ steps.ver.outputs.version_code }}" \
-            --no-configuration-cache --no-daemon --stacktrace
-          mkdir -p release-apks/leanback release-apks/mobile
-          cp app/build/outputs/apk/leanback/release/*.apk release-apks/leanback/
-          cp app/build/outputs/apk/mobile/release/*.apk release-apks/mobile/
-          for flavor in leanback mobile; do
-            cd "$GITHUB_WORKSPACE/release-apks/$flavor"
-            for target in arm64_v8a armeabi_v7a; do
-              cand=$(ls *"${target}"*.apk 2>/dev/null | head -1)
-              if [ -n "$cand" ] && [ "$cand" != "${flavor}-${target}.apk" ]; then
-                mv -f "$cand" "${flavor}-${target}.apk"
-              fi
-            done
-            ls -lh
-          done
+          ./gradlew :app:assembleLeanbackDebug :app:assembleMobileDebug --no-configuration-cache --no-daemon --stacktrace
+          mkdir -p test-apks/leanback test-apks/mobile
+          cp app/build/outputs/apk/leanback/debug/*.apk test-apks/leanback/
+          cp app/build/outputs/apk/mobile/debug/*.apk test-apks/mobile/
+          echo "Built test APKs:"
+          find test-apks -type f -maxdepth 3 -printf '%p %k KB\n'
 
-      - name: Prepare release notes
-        run: |
-          cat > release_notes.md <<'EOF'
-          # 电视版 尤湖沿科技影视
-          - 适配 Android TV 大屏与遥控器操作。
-          - 本次版本号：${{ steps.ver.outputs.version_name }}
-
-          # 手机版 尤湖沿科技影视
-          - 适配 Android 手机触屏操作。
-          - 本次版本号：${{ steps.ver.outputs.version_name }}
-          EOF
-
-      - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Upload test APKs
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v${{ steps.ver.outputs.version_name }}
-          name: 尤湖沿科技影视 ${{ steps.ver.outputs.version_name }}
-          body_path: release_notes.md
-          files: |
-            release-apks/leanback/leanback-arm64_v8a.apk
-            release-apks/leanback/leanback-armeabi_v7a.apk
-            release-apks/mobile/mobile-arm64_v8a.apk
-            release-apks/mobile/mobile-armeabi_v7a.apk
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          name: YouHuYan-TV-Mobile-Test-APKs
+          path: test-apks/**/*.apk
+          if-no-files-found: error
+          retention-days: 14
