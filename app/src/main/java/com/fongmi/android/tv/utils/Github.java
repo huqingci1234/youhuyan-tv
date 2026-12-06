@@ -5,7 +5,7 @@ import org.json.JSONObject;
 
 public class Github {
 
-    private static final String REPO = "ctowl2018/NewTV2";
+    private static final String REPO = "huqingci1234/youhuyan-tv";
 
     public static String getReleases() {
         return "https://api.github.com/repos/" + REPO + "/releases?per_page=100";
@@ -45,7 +45,7 @@ public class Github {
             semver[i] = Integer.parseInt(parts[i]);
         }
         long stamp = 0;
-        if (parts.length >= 6 && "NewTV2".equals(parts[3]) && parts[4].matches("[0-9]{8}") && parts[5].matches("[0-9]{6}")) {
+        if (parts.length >= 6 && "YouHuYan".equals(parts[3]) && parts[4].matches("[0-9]{8}") && parts[5].matches("[0-9]{6}")) {
             try {
                 stamp = (long) Integer.parseInt(parts[4]) * 1_000_000L + Integer.parseInt(parts[5]);
             } catch (NumberFormatException ignored) {
