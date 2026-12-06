@@ -65,22 +65,25 @@ android {
     }
 
     signingConfigs {
-        release {
-            storeFile file(localProps['storeFile'])
-            keyAlias localProps['keyAlias']
-            keyPassword localProps['keyPassword']
-            storePassword localProps['storePassword']
+        // 正式版仅在提供私有签名配置时启用；测试版使用 Android 默认 debug 签名。
+        if (localProps['storeFile'] && localProps['keyAlias'] && localProps['keyPassword'] && localProps['storePassword']) {
+            release {
+                storeFile file(localProps['storeFile'])
+                keyAlias localProps['keyAlias']
+                keyPassword localProps['keyPassword']
+                storePassword localProps['storePassword']
+            }
         }
     }
 
     buildTypes {
         debug {
-            signingConfig = signingConfigs.release
+            signingConfig = signingConfigs.debug
         }
         release {
             minifyEnabled = true
             shrinkResources = true
-            signingConfig = signingConfigs.release
+            if (signingConfigs.findByName('release') != null) signingConfig = signingConfigs.release
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
