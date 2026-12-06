@@ -32,7 +32,7 @@ public class Github {
     /**
      * 解析版本号，兼容两种格式：
      *  - 纯语义版本：x.y.z
-     *  - NewTV2 自编译版本：<上游版本>.NewTV2.<YYYYMMDD>.<HHMMSS>
+     *  - NewTV2 自编译版本：<上游版本>.YouHuYan.<YYYYMMDD>.<HHMMSS>
      * 比较优先级：先比语义版本三段，再比时间戳（日期+时间，秒级，单调递增）。
      */
     private static Ver parseVersion(String tag) {
@@ -72,13 +72,13 @@ public class Github {
     }
 
     public static String getNotes(String body, String flavor) {
-        String heading = "leanback".equals(flavor) ? "# 電視版 " : "# 手機版 ";
+        String heading = "leanback".equals(flavor) ? "# 电视版 " : "# 手机版 ";
         StringBuilder notes = new StringBuilder();
         boolean hasSections = false;
         boolean selected = false;
         for (String line : body.split("\\r?\\n")) {
             String text = line.trim();
-            if (text.startsWith("# 電視版 ") || text.startsWith("# 手機版 ")) {
+            if (text.startsWith("# 电视版 ") || text.startsWith("# 手机版 ")) {
                 hasSections = true;
                 selected = text.startsWith(heading);
             } else if (text.startsWith("# ")) {
