@@ -32,7 +32,7 @@ public class Github {
     /**
      * 解析版本号，兼容两种格式：
      *  - 纯语义版本：x.y.z
-     *  - NewTV2 自编译版本：<上游版本>.YouHuYan.<YYYYMMDD>.<HHMMSS>
+     *  - 尤湖沿科技影视自编译版本：<上游版本>.YouHuYan.<YYYYMMDD>.<HHMMSS>
      * 比较优先级：先比语义版本三段，再比时间戳（日期+时间，秒级，单调递增）。
      */
     private static Ver parseVersion(String tag) {
