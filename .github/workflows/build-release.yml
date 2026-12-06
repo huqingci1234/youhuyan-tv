@@ -41,14 +41,28 @@ jobs:
           yes | sdkmanager --licenses > /dev/null
           sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
 
-      - name: Prepare local.properties (signing + SDK)
+      - name: Prepare private signing key
+        env:
+          SIGNING_KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
         run: |
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
-          echo "cmake.dir=$ANDROID_HOME/cmake/3.22.1" >> local.properties
-          echo "storeFile=$GITHUB_WORKSPACE/keystore/release.jks" >> local.properties
-          echo "keyAlias=fongmi" >> local.properties
-          echo "keyPassword=fongmi123" >> local.properties
-          echo "storePassword=fongmi123" >> local.properties
+          set -euo pipefail
+          test -n "$SIGNING_KEYSTORE_BASE64"
+          test -n "$SIGNING_STORE_PASSWORD"
+          test -n "$SIGNING_KEY_ALIAS"
+          test -n "$SIGNING_KEY_PASSWORD"
+          mkdir -p "$GITHUB_WORKSPACE/private-signing"
+          printf '%s' "$SIGNING_KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/private-signing/release.jks"
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "cmake.dir=$ANDROID_HOME/cmake/3.22.1"
+            echo "storeFile=$GITHUB_WORKSPACE/private-signing/release.jks"
+            echo "keyAlias=$SIGNING_KEY_ALIAS"
+            echo "keyPassword=$SIGNING_KEY_PASSWORD"
+            echo "storePassword=$SIGNING_STORE_PASSWORD"
+          } > local.properties
 
       - name: Compute version (Beijing time, UTC+8)
         id: ver
