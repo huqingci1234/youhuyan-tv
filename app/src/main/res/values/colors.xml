@@ -25,9 +25,9 @@
     <color name="white_70">#B3FFFFFF</color>
     <color name="white_80">#CCFFFFFF</color>
     <color name="white_90">#E6FFFFFF</color>
-    <color name="splash_background">#141218</color>
+    <color name="splash_background">#071B5C</color>
     <!-- 新版品牌底 #0C1219：欢迎页动画、TV banner、自适应图标背景共用 -->
-    <color name="brand_background">#FF0C1219</color>
+    <color name="brand_background">#FF071B5C</color>
     <color name="app_background">#101114</color>
 
     <!-- 分类导航条：非当前页、非选中态胶囊底色（TV / 移动共用） -->
