@@ -1,4 +1,4 @@
-name: Build Test APKs (Mobile + TV)
+name: Build TV APK (影视仓)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: test-build-${{ github.ref }}
+  group: tv-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -48,30 +48,23 @@ jobs:
 
       - name: Prepare artifact folders
         run: |
-          mkdir -p test-apks/leanback test-apks/mobile
+          mkdir -p test-apks/leanback
           chmod +x gradlew
 
-      - name: Build TV APKs
+      - name: Build TV APK
         run: |
           ./gradlew :app:assembleLeanbackDebug --no-configuration-cache --no-daemon --stacktrace
           cp app/build/outputs/apk/leanback/debug/*.apk test-apks/leanback/
-
-      - name: Build mobile APKs
-        id: mobile-build
-        continue-on-error: true
-        run: |
-          ./gradlew :app:assembleMobileDebug --no-configuration-cache --no-daemon --stacktrace
-          cp app/build/outputs/apk/mobile/debug/*.apk test-apks/mobile/
 
       - name: List generated APKs
         if: always()
         run: find test-apks -type f -maxdepth 3 -printf '%p %k KB\\n'
 
-      - name: Upload available test APKs
+      - name: Upload TV test APK
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: YouHuYan-TV-Test-APKs
-          path: test-apks/**/*.apk
+          name: YouHuYan-TV-Test-APK
+          path: test-apks/leanback/*.apk
           if-no-files-found: error
           retention-days: 14
