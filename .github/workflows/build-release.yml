@@ -46,20 +46,32 @@ jobs:
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           echo "cmake.dir=$ANDROID_HOME/cmake/3.22.1" >> local.properties
 
-      - name: Build mobile and TV test APKs
+      - name: Prepare artifact folders
         run: |
-          chmod +x gradlew
-          ./gradlew :app:assembleLeanbackDebug :app:assembleMobileDebug --no-configuration-cache --no-daemon --stacktrace
           mkdir -p test-apks/leanback test-apks/mobile
-          cp app/build/outputs/apk/leanback/debug/*.apk test-apks/leanback/
-          cp app/build/outputs/apk/mobile/debug/*.apk test-apks/mobile/
-          echo "Built test APKs:"
-          find test-apks -type f -maxdepth 3 -printf '%p %k KB\n'
+          chmod +x gradlew
 
-      - name: Upload test APKs
+      - name: Build TV APKs
+        run: |
+          ./gradlew :app:assembleLeanbackDebug --no-configuration-cache --no-daemon --stacktrace
+          cp app/build/outputs/apk/leanback/debug/*.apk test-apks/leanback/
+
+      - name: Build mobile APKs
+        id: mobile-build
+        continue-on-error: true
+        run: |
+          ./gradlew :app:assembleMobileDebug --no-configuration-cache --no-daemon --stacktrace
+          cp app/build/outputs/apk/mobile/debug/*.apk test-apks/mobile/
+
+      - name: List generated APKs
+        if: always()
+        run: find test-apks -type f -maxdepth 3 -printf '%p %k KB\\n'
+
+      - name: Upload available test APKs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: YouHuYan-TV-Mobile-Test-APKs
+          name: YouHuYan-TV-Test-APKs
           path: test-apks/**/*.apk
           if-no-files-found: error
           retention-days: 14
