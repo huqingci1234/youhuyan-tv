@@ -9,7 +9,6 @@ import android.view.ScaleGestureDetector;
 import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
-import androidx.media3.common.VideoTransform;
 import androidx.media3.ui.PlayerView;
 
 import com.fongmi.android.tv.App;
@@ -23,8 +22,6 @@ public final class TouchInput extends BaseInput<TouchInput.Listener> implements 
     private enum ScrollAction {PENDING, NONE, SEEK, BRIGHTNESS, VOLUME}
 
     private final ScaleGestureDetector scaleDetector;
-    private final PinchScale pinchScale = new PinchScale();
-    private final RectF pinchContentBounds = new RectF();
     private final AudioManager manager;
     private final Activity activity;
     private final PlayerView videoView;
@@ -35,10 +32,6 @@ public final class TouchInput extends BaseInput<TouchInput.Listener> implements 
     private boolean multiTouch;
     private boolean animating;
     private boolean locked;
-    private float pivotX;
-    private float pivotY;
-    private float translationX;
-    private float translationY;
     private float initialBrightness;
     private float initialVolume;
 
@@ -73,9 +66,7 @@ public final class TouchInput extends BaseInput<TouchInput.Listener> implements 
     public void resetScale() {
         App.removeCallbacks(endScaleCooldown);
         scaling = false;
-        pinchScale.reset();
         listener.onPinchScaleEnd();
-        if (!videoView.getVideoTransform().equals(VideoTransform.DEFAULT)) videoView.animateVideoTransform(VideoTransform.DEFAULT, 250);
     }
 
     public void setLock(boolean locked) {
@@ -84,7 +75,7 @@ public final class TouchInput extends BaseInput<TouchInput.Listener> implements 
     }
 
     public boolean isScaled() {
-        return !videoView.getVideoTransform().equals(VideoTransform.DEFAULT);
+        return false;
     }
 
     private boolean isMultiTouch(MotionEvent e) {
@@ -226,79 +217,18 @@ public final class TouchInput extends BaseInput<TouchInput.Listener> implements 
 
     @Override
     public boolean onScaleBegin(@NonNull ScaleGestureDetector detector) {
-        App.removeCallbacks(endScaleCooldown);
-        if (!listener.isScaleEnabled() || hasScrollAction() || isSpeedPressActive() || locked || animating) return scaling = false;
-        videoView.finishVideoTransformAnimation();
-        VideoTransform transform = videoView.getVideoTransform();
-        pinchScale.setScale(transform.scaleX, transform.scaleY);
-        pinchContentBounds.set(videoView.getVideoBounds());
-        if (pinchContentBounds.isEmpty()) pinchContentBounds.set(0, 0, videoView.getWidth(), videoView.getHeight());
-        pivotX = pinchContentBounds.centerX();
-        pivotY = pinchContentBounds.centerY();
-        translationX = transform.panX * pinchContentBounds.width() * transform.scaleX;
-        translationY = transform.panY * pinchContentBounds.height() * transform.scaleY;
-        setPinchPivot(detector);
-        beginPinchScale();
-        return scaling = true;
-    }
-
-    private void setPinchPivot(ScaleGestureDetector detector) {
-        float focusX = detector.getFocusX() - videoView.getLeft();
-        float focusY = detector.getFocusY() - videoView.getTop();
-        if (PinchScale.useCenterPivot(multiTouch, focusX, focusY, videoView.getWidth(), videoView.getHeight())) {
-            focusX = videoView.getWidth() / 2.0f;
-            focusY = videoView.getHeight() / 2.0f;
-        }
-        float localPivotX = PinchScale.localFocus(focusX, translationX, pivotX, pinchScale.getVisualScaleX());
-        float localPivotY = PinchScale.localFocus(focusY, translationY, pivotY, pinchScale.getVisualScaleY());
-        translationX = focusX - localPivotX;
-        translationY = focusY - localPivotY;
-        pivotX = localPivotX;
-        pivotY = localPivotY;
-    }
-
-    private void beginPinchScale() {
-        RectF contentBounds = pinchContentBounds;
-        float edgeScaleX = PinchScale.edgeContactScale(contentBounds.left, contentBounds.right, pivotX, videoView.getWidth(), translationX, pinchScale.getScaleX());
-        float edgeScaleY = PinchScale.edgeContactScale(contentBounds.top, contentBounds.bottom, pivotY, videoView.getHeight(), translationY, pinchScale.getScaleY());
-        pinchScale.begin(edgeScaleX, edgeScaleY);
+        return false;
     }
 
     @Override
     public void onScaleEnd(@NonNull ScaleGestureDetector detector) {
-        if (scaling && listener.isScaleEnabled()) {
-            float releasedX = PinchScale.releaseTranslation(translationX, pinchContentBounds.left, pinchContentBounds.right, pivotX, pinchScale.getScaleX(), pinchScale.getVisualScaleX(), videoView.getWidth());
-            float releasedY = PinchScale.releaseTranslation(translationY, pinchContentBounds.top, pinchContentBounds.bottom, pivotY, pinchScale.getScaleY(), pinchScale.getVisualScaleY(), videoView.getHeight());
-            VideoTransform target = videoTransform(pinchScale.getScaleX(), pinchScale.getScaleY(), releasedX, releasedY);
-            if (!target.equals(videoView.getVideoTransform())) videoView.animateVideoTransform(target, 180);
-        }
-        pinchScale.end();
+        scaling = false;
         listener.onPinchScaleEnd();
-        App.post(endScaleCooldown, 500);
     }
 
     @Override
     public boolean onScale(@NonNull ScaleGestureDetector detector) {
-        if (!scaling || !listener.isScaleEnabled()) return scaling = false;
-        float factor = detector.getScaleFactor();
-        float previousScaleX = pinchScale.getScaleX();
-        float previousScaleY = pinchScale.getScaleY();
-        float previousVisualScaleX = pinchScale.getVisualScaleX();
-        float previousVisualScaleY = pinchScale.getVisualScaleY();
-        pinchScale.update(factor);
-        if (PinchScale.shouldConstrainTranslation(previousScaleX, previousVisualScaleX, pinchScale.getScaleX(), pinchScale.getVisualScaleX())) translationX = PinchScale.constrainTranslation(translationX, pinchContentBounds.left, pinchContentBounds.right, pivotX, pinchScale.getVisualScaleX(), videoView.getWidth());
-        if (PinchScale.shouldConstrainTranslation(previousScaleY, previousVisualScaleY, pinchScale.getScaleY(), pinchScale.getVisualScaleY())) translationY = PinchScale.constrainTranslation(translationY, pinchContentBounds.top, pinchContentBounds.bottom, pivotY, pinchScale.getVisualScaleY(), videoView.getHeight());
-        videoView.setVideoTransform(videoTransform(pinchScale.getVisualScaleX(), pinchScale.getVisualScaleY(), translationX, translationY));
-        listener.onPinchScale(pinchScale.getScaleX(), pinchScale.getScaleY());
-        return true;
-    }
-
-    private VideoTransform videoTransform(float scaleX, float scaleY, float translationX, float translationY) {
-        float offsetX = translationX + (1 - scaleX) * (pivotX - pinchContentBounds.centerX());
-        float offsetY = translationY + (1 - scaleY) * (pivotY - pinchContentBounds.centerY());
-        return new VideoTransform(scaleX, scaleY,
-                offsetX / (pinchContentBounds.width() * scaleX),
-                offsetY / (pinchContentBounds.height() * scaleY));
+        return false;
     }
 
     public interface Listener extends BaseInput.Listener {
