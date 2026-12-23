@@ -1,4 +1,4 @@
-name: Build TV APK (影视仓)
+name: Build Signed Release APKs (TV + Mobile)
 
 on:
   push:
@@ -11,11 +11,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: tv-build-${{ github.ref }}
+  group: youhuyan-release-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  build:
+  build-release:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -26,6 +26,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: gradle
 
       - name: Set up Android SDK & packages
         run: |
@@ -36,35 +37,72 @@ jobs:
           mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
           yes | sdkmanager --licenses > /dev/null
-          sdkmanager "platforms;android-37.0" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+          sdkmanager "platforms;android-37" "build-tools;37.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
 
-      - name: Prepare local.properties
+      - name: Verify signing secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: |
-          echo "sdk.dir=$ANDROID_HOME" > local.properties
-          echo "cmake.dir=$ANDROID_HOME/cmake/3.22.1" >> local.properties
+          missing=()
+          [ -n "$KEYSTORE_B64" ] || missing+=("ANDROID_KEYSTORE_BASE64")
+          [ -n "$KEY_ALIAS" ] || missing+=("ANDROID_KEY_ALIAS")
+          [ -n "$KEY_PASSWORD" ] || missing+=("ANDROID_KEY_PASSWORD")
+          [ -n "$STORE_PASSWORD" ] || missing+=("ANDROID_STORE_PASSWORD")
+          if [ "${#missing[@]}" -gt 0 ]; then
+            echo "::error::Release signing is not configured. Add these GitHub Actions repository secrets: ${missing[*]}"
+            exit 1
+          fi
 
-      - name: Prepare artifact folders
+      - name: Prepare release signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: |
-          mkdir -p test-apks/leanback
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > app/youhuyan-release.jks
+          chmod 600 app/youhuyan-release.jks
+          {
+            echo "sdk.dir=$ANDROID_HOME"
+            echo "cmake.dir=$ANDROID_HOME/cmake/3.22.1"
+            echo "storeFile=youhuyan-release.jks"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+            echo "storePassword=$STORE_PASSWORD"
+          } > local.properties
+          chmod 600 local.properties
+          keytool -list -keystore app/youhuyan-release.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
+
+      - name: Build signed TV and Mobile release APKs
+        run: |
           chmod +x gradlew
+          ./gradlew :app:assembleLeanbackRelease :app:assembleMobileRelease --no-configuration-cache --no-daemon --stacktrace
 
-      - name: Build TV APK
+      - name: Collect release APKs
+        if: success()
         run: |
-          ./gradlew :app:assembleLeanbackDebug --no-configuration-cache --no-daemon --stacktrace
-          cp app/build/outputs/apk/leanback/debug/*.apk test-apks/leanback/
+          mkdir -p release-apks/tv release-apks/mobile
+          cp app/build/outputs/apk/leanback/release/*.apk release-apks/tv/
+          cp app/build/outputs/apk/mobile/release/*.apk release-apks/mobile/
+          find release-apks -type f -printf '%p %k KB\\n'
 
-      - name: List generated APKs
-        if: always()
-        run: find test-apks -type f -maxdepth 3 -printf '%p %k KB\\n'
-
-      - name: Upload TV test APK
-        if: always()
+      - name: Upload signed release APKs
+        if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: YouHuYan-TV-Test-APK
-          path: test-apks/leanback/*.apk
+          name: YouHuYan-Signed-Release-APKs
+          path: release-apks/**/*.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          rm -f app/youhuyan-release.jks local.properties
