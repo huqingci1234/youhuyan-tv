@@ -21,13 +21,13 @@ android {
     defaultConfig {
         // namespace 固定为 com.fongmi.android.tv（源码 package / R 类路径不变），
         // 两个设备版本使用独立应用 ID，可在同一台 Android 设备上分别安装。
-        applicationId project.findProperty('appApplicationId') ?: 'com.youhuyan.tv'
+        applicationId project.findProperty('appApplicationId') ?: 'com.youhuyan.yingshicang'
         buildConfigField "String", "UPDATE_ASSET_PREFIX", '"' + (project.findProperty('appAssetPrefix') ?: '') + '"'
         minSdk libs.versions.minSdk.get().toInteger()
         targetSdk libs.versions.targetSdk.get().toInteger()
         ndkVersion = "28.2.13676358"
-        versionCode project.findProperty('appVersionCode')?.toInteger() ?: 587
-        versionName project.findProperty('appVersionName') ?: "5.8.7"
+        versionCode project.findProperty('appVersionCode')?.toInteger() ?: 1
+        versionName project.findProperty('appVersionName') ?: "1.0.0"
         manifestPlaceholders.runtimeCatalog = providers.gradleProperty('tvRuntimeCatalog').getOrElse('https://github.com/FongMi/Release/releases/download/module/catalog.json')
         javaCompileOptions {
             annotationProcessorOptions {
