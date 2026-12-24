@@ -34,7 +34,7 @@ jobs:
         run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
       - name: Install Android SDK components
         run: |
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
+          sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0" "ndk;27.2.12479018"
       - name: Back up 影视仓 customizations before upstream sync
         shell: bash
         run: |
