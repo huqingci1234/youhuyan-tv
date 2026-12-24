@@ -27,7 +27,7 @@ jobs:
       - name: Install Android SDK components
         run: |
           echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
+          sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0" "ndk;27.2.12479018"
       - name: Restore release keystore
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
