@@ -1,0 +1,50 @@
+name: Import AVBox v1.4.5
+on:
+  push:
+    branches:
+      - yingshicang-avbox
+    paths:
+      - .github/workflows/import-avbox-v145.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: yingshicang-avbox
+          fetch-depth: 0
+      - name: Download upstream source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/avbox
+          curl -fL https://codeload.github.com/XiaochangXu/AVBox/tar.gz/refs/tags/v1.4.5 -o /tmp/avbox.tar.gz
+          tar -xzf /tmp/avbox.tar.gz -C /tmp/avbox --strip-components=1
+      - name: Import source while preserving project notices
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp README.md /tmp/README.youhuyan.md
+          cp LICENSE-AVBOX /tmp/LICENSE-AVBOX
+          cp THIRD_PARTY_NOTICES.md /tmp/THIRD_PARTY_NOTICES.md
+          rsync -a --delete --exclude='.git/' /tmp/avbox/ ./
+          cp /tmp/README.youhuyan.md README.md
+          cp /tmp/LICENSE-AVBOX LICENSE-AVBOX
+          cp /tmp/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
+      - name: Commit imported source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No source changes to commit"
+            exit 0
+          fi
+          git commit -m "chore: import AVBox v1.4.5 full source"
+          git push origin HEAD:yingshicang-avbox
