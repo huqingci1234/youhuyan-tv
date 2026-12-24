@@ -56,7 +56,7 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
+          bash ./gradlew :app:assembleRelease --no-daemon --max-workers=2 \
             -PRELEASE_STORE_FILE=.key/app-release.jks \
             -PRELEASE_STORE_PASSWORD="$STORE_PASSWORD" \
             -PRELEASE_KEY_ALIAS="$KEY_ALIAS" \
