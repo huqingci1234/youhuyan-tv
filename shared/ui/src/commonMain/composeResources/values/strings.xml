@@ -493,6 +493,10 @@
     <string name="settings_clear_cache_subtitle">清理应用的使用缓存</string>
     <string name="settings_clear_cache_confirm_text">将清理图片与播放缓存，并连带清除 TMDB 海报缓存，下次浏览时重新获取。</string>
     <string name="settings_doh_subtitle">安全DNS</string>
+    <string name="settings_donation">赞赏支持</string>
+    <string name="settings_donation_subtitle">感谢支持影视仓的持续改进</string>
+    <string name="settings_donation_message">感谢支持影视仓的持续改进</string>
+    <string name="settings_donation_image_description">微信赞赏码</string>
     <string name="settings_about">关于</string>
     <string name="settings_about_subtitle">查看详细信息</string>
     <string name="settings_about_version">版本 v%1$s</string>

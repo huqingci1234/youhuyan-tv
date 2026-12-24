@@ -493,6 +493,10 @@
     <string name="settings_clear_cache_subtitle">Clear the app usage cache</string>
     <string name="settings_clear_cache_confirm_text">Clears image and playback caches, including the TMDB poster cache. Posters are re-fetched as you browse.</string>
     <string name="settings_doh_subtitle">Secure DNS</string>
+    <string name="settings_donation">Support</string>
+    <string name="settings_donation_subtitle">Thank you for supporting the continued development of YingshiCang.</string>
+    <string name="settings_donation_message">Thank you for supporting the continued development of YingshiCang.</string>
+    <string name="settings_donation_image_description">WeChat donation QR code</string>
     <string name="settings_about">About</string>
     <string name="settings_about_subtitle">View details</string>
     <string name="settings_about_version">Version v%1$s</string>

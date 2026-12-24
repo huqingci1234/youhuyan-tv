@@ -1,5 +1,6 @@
 package com.github.avbox.osc.ui.page
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -93,6 +95,7 @@ fun SettingsPage(
     val navBottom = contentPadding.calculateBottomPadding()
     val openLogs = actions.openLogs
     var aboutSheet by remember { mutableStateOf(false) }
+    var donationSheet by remember { mutableStateOf(false) }
     val cacheClearedText = stringResource(Res.string.toast_cache_cleared)
 
     val listState = rememberScrollState()
@@ -245,6 +248,14 @@ fun SettingsPage(
             SettingsGroup(title = null) {
                 SettingsCard(SettingsCardPosition.FIRST) {
                     SettingsRow(
+                        title = stringResource(Res.string.settings_donation),
+                        subtitle = stringResource(Res.string.settings_donation_subtitle),
+                        iconRes = Res.drawable.ic_settings_about,
+                        onClick = { donationSheet = true },
+                    )
+                }
+                SettingsCard(SettingsCardPosition.MIDDLE) {
+                    SettingsRow(
                         title = stringResource(Res.string.settings_about),
                         subtitle = stringResource(Res.string.settings_about_subtitle),
                         iconRes = Res.drawable.ic_settings_about,
@@ -266,6 +277,41 @@ fun SettingsPage(
 
     if (aboutSheet) {
         AboutSheet(versionName = ui.versionName, onDismiss = { aboutSheet = false })
+    }
+    if (donationSheet) {
+        DonationSheet(onDismiss = { donationSheet = false })
+    }
+}
+
+@Composable
+private fun DonationSheet(onDismiss: () -> Unit) {
+    AVBoxBottomSheet(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.settings_donation),
+        modifier = Modifier.fillMaxHeight(0.78f),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp)
+                .padding(bottom = 20.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = stringResource(Res.string.settings_donation_message),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(bottom = 12.dp),
+            )
+            Image(
+                painter = painterResource(Res.drawable.reward),
+                contentDescription = stringResource(Res.string.settings_donation_image_description),
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 480.dp),
+            )
+        }
     }
 }
 
