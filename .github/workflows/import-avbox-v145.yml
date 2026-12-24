@@ -34,10 +34,19 @@ jobs:
         run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
       - name: Install Android SDK components
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
-      - name: Apply temporary API 36 CI compatibility override
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
+      - name: Back up 影视仓 customizations before upstream sync
+        shell: bash
         run: |
-          sed -i 's/compileSdk = "37"/compileSdk = "36"/; s/compileSdkMinor = "2"/compileSdkMinor = "0"/; s/targetSdk = "37"/targetSdk = "36"/' gradle/libs.versions.toml
+          set -euo pipefail
+          mkdir -p /tmp/yh-custom/res
+          cp app/build.gradle.kts /tmp/yh-custom/app-build.gradle.kts
+          cp app/src/main/AndroidManifest.xml /tmp/yh-custom/AndroidManifest.xml
+          cp app/src/main/res/values/strings.xml /tmp/yh-custom/strings.xml
+          cp app/src/main/res/values-en/strings.xml /tmp/yh-custom/strings-en.xml
+          cp app/src/main/res/values-b+zh+Hant/strings.xml /tmp/yh-custom/strings-zh-Hant.xml
+          cp -a app/src/main/res/mipmap-* /tmp/yh-custom/res/
+          cp settings.gradle.kts /tmp/settings.gradle.kts
       - name: Download upstream source
         shell: bash
         run: |
@@ -58,6 +67,12 @@ jobs:
           cp /tmp/LICENSE-AVBOX LICENSE-AVBOX
           cp /tmp/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
           cp /tmp/settings.gradle.kts settings.gradle.kts
+          cp /tmp/yh-custom/app-build.gradle.kts app/build.gradle.kts
+          cp /tmp/yh-custom/AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp /tmp/yh-custom/strings.xml app/src/main/res/values/strings.xml
+          cp /tmp/yh-custom/strings-en.xml app/src/main/res/values-en/strings.xml
+          cp /tmp/yh-custom/strings-zh-Hant.xml app/src/main/res/values-b+zh+Hant/strings.xml
+          cp -a /tmp/yh-custom/res/mipmap-* app/src/main/res/
       - name: Commit imported source if changed
         shell: bash
         run: |
