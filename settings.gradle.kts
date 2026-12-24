@@ -32,7 +32,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AVBox"
+rootProject.name = "影视仓"
 include(":app")
 include(":quickjs")
 include(":pyramid")
