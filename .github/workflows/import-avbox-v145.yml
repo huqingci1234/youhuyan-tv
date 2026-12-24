@@ -1,0 +1,65 @@
+name: Import AVBox v1.4.5
+on:
+  push:
+    branches:
+      - yingshicang-avbox
+    paths:
+      - .github/workflows/import-avbox-v145.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import-and-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout target branch
+        uses: actions/checkout@v4
+        with:
+          ref: yingshicang-avbox
+          fetch-depth: 0
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK components
+        run: |
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
+      - name: Download upstream source
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/avbox
+          curl -fL https://codeload.github.com/XiaochangXu/AVBox/tar.gz/refs/tags/v1.4.5 -o /tmp/avbox.tar.gz
+          tar -xzf /tmp/avbox.tar.gz -C /tmp/avbox --strip-components=1
+      - name: Import source and preserve project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp README.md /tmp/README.youhuyan.md
+          cp LICENSE-AVBOX /tmp/LICENSE-AVBOX
+          cp THIRD_PARTY_NOTICES.md /tmp/THIRD_PARTY_NOTICES.md
+          cp settings.gradle.kts /tmp/settings.gradle.kts
+          rsync -a --delete --exclude='.git/' --exclude='.github/workflows/' /tmp/avbox/ ./
+          cp /tmp/README.youhuyan.md README.md
+          cp /tmp/LICENSE-AVBOX LICENSE-AVBOX
+          cp /tmp/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
+          cp /tmp/settings.gradle.kts settings.gradle.kts
+      - name: Commit imported source if changed
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Source is already synchronized"
+          else
+            git commit -m "chore: synchronize AVBox v1.4.5 source"
+            git push origin HEAD:yingshicang-avbox
+          fi
+      - name: Assemble Debug APK
+        run: ./gradlew :app:assembleDebug --stacktrace --no-daemon --max-workers=2
