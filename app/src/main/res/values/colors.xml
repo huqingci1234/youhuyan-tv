@@ -1,37 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="color_6200EE">#6200EE</color>
+    <color name="color_3700B3">#3700B3</color>
+    <color name="color_03DAC5">#03DAC5</color>
 
-    <color name="transparent">#00000000</color>
-    <color name="black">#000000</color>
-    <color name="black_05">#0D000000</color>
-    <color name="black_10">#1A000000</color>
-    <color name="black_15">#26000000</color>
-    <color name="black_20">#33000000</color>
-    <color name="black_30">#4D000000</color>
-    <color name="black_40">#66000000</color>
-    <color name="black_50">#80000000</color>
-    <color name="black_60">#99000000</color>
-    <color name="black_70">#B3000000</color>
-    <color name="black_80">#CC000000</color>
-    <color name="black_90">#E6000000</color>
-    <color name="white">#FFFFFF</color>
-    <color name="white_05">#0DFFFFFF</color>
-    <color name="white_15">#26FFFFFF</color>
-    <color name="white_10">#1AFFFFFF</color>
-    <color name="white_20">#33FFFFFF</color>
-    <color name="white_30">#4DFFFFFF</color>
-    <color name="white_40">#66FFFFFF</color>
-    <color name="white_50">#80FFFFFF</color>
-    <color name="white_60">#99FFFFFF</color>
-    <color name="white_70">#B3FFFFFF</color>
-    <color name="white_80">#CCFFFFFF</color>
-    <color name="white_90">#E6FFFFFF</color>
-    <color name="splash_background">#071B5C</color>
-    <!-- 新版品牌底 #0C1219：欢迎页动画、TV banner、自适应图标背景共用 -->
-    <color name="brand_background">#FF071B5C</color>
-    <color name="app_background">#101114</color>
-
-    <!-- 分类导航条：非当前页、非选中态胶囊底色（TV / 移动共用） -->
-    <color name="type_chip_normal">#1D1F23</color>
-
-
+    <color name="window_background">#F3EDF7</color>
 </resources>

@@ -1,73 +1,322 @@
-# TV
--keep class androidx.leanback.widget.** { *; }
-
--keep class com.fongmi.android.tv.bean.** { *; }
-
--keep class com.fongmi.android.tv.ui.activity.WebActivity {
-  public static boolean openWeb(java.lang.String);
-  public static java.lang.String getUserAgent();
-}
-
--keep class androidx.core.content.FileProvider {
-  public static android.net.Uri getUriForFile(android.content.Context, java.lang.String, java.io.File);
-}
-
-# Gson
--keep class com.google.gson.** { *; }
-
-# Gson 泛型必需：R8 默认剥离 Signature 属性后，Gson 拿不到字段的泛型参数
-# （如 List<DoubanHotItem>、Map<String, TmdbArt>、TypeToken 匿名子类的父类签名），
-# 会把元素反序列化成 LinkedTreeMap，运行期强转直接 ClassCastException。
-# 只在 release（minifyEnabled）出现，debug 不复现。
--keepattributes Signature
+-keepattributes *Annotation*,InnerClasses
+-keepattributes EnclosingMethod, InnerClasses
 -keepattributes *Annotation*
-# 反射解析的 Gson 模型：字段名不混淆，避免读写键名随版本漂移。
--keepclassmembers class com.fongmi.android.tv.utils.DoubanHot$Cache {
-  <fields>;
+-keepattributes Signature
+-keepattributes LineNumberTable
+-renamesourcefileattribute SourceFile
+
+-keep public class * extends android.app.Activity
+-keep public class * extends android.app.Service
+-keep public class * extends android.content.BroadcastReceiver
+-keep public class * extends android.content.ContentProvider
+-keep public class * extends android.app.backup.BackupAgentHelper
+-keep public class * extends android.preference.Preference
+-keep public class * extends android.view.View
+
+-dontwarn androidx.**
+
+-keep class org.xmlpull.v1.** {*;}
+
+-dontwarn org.fourthline.cling.**
+-keep class org.fourthline.cling.** { *; }
+
+-keep class **.R$* {*;}
+
+-keepclasseswithmembernames class * {
+    native <methods>;
 }
 
-# OkHttp
+-keepclassmembers class * extends android.app.Activity{
+    public void *(android.view.View);
+}
+
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+-keep public class * extends android.view.View{
+    *** get*();
+    void set*(***);
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
+-keep public class * extends androidx.recyclerview.widget.RecyclerView$LayoutManager{
+    *** get*();
+    void set*(***);
+    public <init>(android.content.Context);
+    public <init>(android.content.Context, android.util.AttributeSet);
+    public <init>(android.content.Context, android.util.AttributeSet, int);
+}
+
+-keep class * implements android.os.Parcelable {
+    public static final android.os.Parcelable$Creator *;
+}
+
+-keepclassmembers class * implements java.io.Serializable {
+    static final long serialVersionUID;
+    private static final java.io.ObjectStreamField[] serialPersistentFields;
+    !static !transient <fields>;
+    !private <fields>;
+    !private <methods>;
+    private void writeObject(java.io.ObjectOutputStream);
+    private void readObject(java.io.ObjectInputStream);
+    java.lang.Object writeReplace();
+    java.lang.Object readResolve();
+}
+
+-keepclassmembers class * {
+    void *(**On*Event);
+    void *(**On*Listener);
+}
+-dontwarn android.view.**
+-dontwarn android.media.**
 -dontwarn okhttp3.**
--keep class okio.** { *; }
--keep class okhttp3.** { *; }
+-keep class okhttp3.**{*;}
+-dontwarn okio.**
+-keep class okio.**{*;}
+-dontwarn sun.misc.**
+-keep class * extends com.google.gson.TypeAdapter
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer
+-keepclassmembers,allowobfuscation class * {
+  @com.google.gson.annotations.SerializedName <fields>;
+}
+-keep,allowobfuscation,allowoptimization class * extends com.google.gson.reflect.TypeToken
+-keep class com.thoughtworks.xstream.converters.extended.SubjectConverter { *; }
+-keep class com.thoughtworks.xstream.converters.extended.ThrowableConverter { *; }
+-keep class com.thoughtworks.xstream.converters.extended.StackTraceElementConverter { *; }
+-keep class com.thoughtworks.xstream.converters.extended.CurrencyConverter { *; }
+-keep class com.thoughtworks.xstream.converters.extended.RegexPatternConverter { *; }
+-keep class com.thoughtworks.xstream.converters.extended.CharsetConverter { *; }
+-keep class com.thoughtworks.xstream.** { *; }
+-keepclassmembers class * {
+    @org.greenrobot.eventbus.Subscribe <methods>;
+}
+-keep enum org.greenrobot.eventbus.ThreadMode { *; }
+-keepclassmembers class * extends org.greenrobot.eventbus.util.ThrowableFailureEvent {
+    <init>(java.lang.Throwable);
+}
 
-# SLF4J
--keep class org.slf4j.** { *; }
+-keep class com.xunlei.downloadlib.** {*;}
+-keep class com.whl.quickjs.** {*;}
 
-# Kotlin
--keep class kotlin.** { *; }
+-dontwarn androidx.media3.**
 
-# JUPnP
--dontwarn org.jupnp.**
--keep class org.jupnp.** { *; }
+-keep class com.github.avbox.osc.bean.** { *; }
 
-# Nano
+-keep class com.google.gson.**{*;}
+-keep class com.google.zxing.**{*;}
+-keep class com.google.common.** { *; }
+-keep class com.thegrizzlylabs.sardineandroid.** { *; }
+-keeppackagenames kotlin.**
+-keepclassmembers enum com.materialkolor.PaletteStyle {
+    <fields>;
+}
 -keep class fi.iki.elonen.** { *; }
 
-# NewPipeExtractor
--keep class org.mozilla.javascript.** { *; }
--keep class org.mozilla.classfile.ClassFileWriter
--keep class org.schabi.newpipe.extractor.timeago.patterns.** { *; }
--keep class org.schabi.newpipe.extractor.services.youtube.protos.** { *; }
--dontwarn org.mozilla.javascript.JavaToJSONConverters
--dontwarn org.mozilla.javascript.tools.**
--dontwarn javax.script.**
--dontwarn jdk.dynalink.**
+-keep public class com.undcover.freedom.pyramid.** { *; }
+-dontwarn com.undcover.freedom.pyramid.**
+-keep public class com.chaquo.python.** { *; }
+-dontwarn com.chaquo.python.**
 
-# Sardine
--keep class com.thegrizzlylabs.sardineandroid.** { *; }
+-keep class com.github.avbox.osc.** { *; }
+-keep class com.github.catvod.** { *; }
 
-# TVBus
--keep class com.tvbus.engine.** { *; }
+-dontwarn com.bea.xml.stream.MXParserFactory
+-dontwarn com.bea.xml.stream.XMLOutputFactoryBase
+-dontwarn com.ctc.wstx.stax.WstxInputFactory
+-dontwarn com.ctc.wstx.stax.WstxOutputFactory
+-dontwarn java.awt.BorderLayout
+-dontwarn java.awt.Color
+-dontwarn java.awt.Component
+-dontwarn java.awt.Container
+-dontwarn java.awt.Dimension
+-dontwarn java.awt.Font
+-dontwarn java.awt.LayoutManager
+-dontwarn java.awt.Rectangle
+-dontwarn java.awt.Toolkit
+-dontwarn java.awt.Window
+-dontwarn java.awt.datatransfer.Clipboard
+-dontwarn java.awt.datatransfer.ClipboardOwner
+-dontwarn java.awt.datatransfer.StringSelection
+-dontwarn java.awt.datatransfer.Transferable
+-dontwarn java.awt.event.ActionEvent
+-dontwarn java.awt.event.ActionListener
+-dontwarn java.awt.event.ItemListener
+-dontwarn java.awt.event.WindowEvent
+-dontwarn java.awt.event.WindowListener
+-dontwarn java.beans.BeanInfo
+-dontwarn java.beans.IntrospectionException
+-dontwarn java.beans.Introspector
+-dontwarn java.beans.PropertyDescriptor
+-dontwarn java.beans.PropertyEditor
+-dontwarn javax.activation.ActivationDataFlavor
+-dontwarn javax.swing.AbstractAction
+-dontwarn javax.swing.AbstractButton
+-dontwarn javax.swing.BorderFactory
+-dontwarn javax.swing.Box
+-dontwarn javax.swing.BoxLayout
+-dontwarn javax.swing.Icon
+-dontwarn javax.swing.ImageIcon
+-dontwarn javax.swing.JButton
+-dontwarn javax.swing.JCheckBox
+-dontwarn javax.swing.JComboBox
+-dontwarn javax.swing.JDialog
+-dontwarn javax.swing.JFrame
+-dontwarn javax.swing.JLabel
+-dontwarn javax.swing.JPanel
+-dontwarn javax.swing.JScrollPane
+-dontwarn javax.swing.JTable
+-dontwarn javax.swing.JToolBar
+-dontwarn javax.swing.ListSelectionModel
+-dontwarn javax.swing.SwingUtilities
+-dontwarn javax.swing.border.Border
+-dontwarn javax.swing.border.TitledBorder
+-dontwarn javax.swing.event.ListSelectionListener
+-dontwarn javax.swing.plaf.FontUIResource
+-dontwarn javax.swing.table.AbstractTableModel
+-dontwarn javax.swing.table.DefaultTableCellRenderer
+-dontwarn javax.swing.table.JTableHeader
+-dontwarn javax.swing.table.TableCellRenderer
+-dontwarn javax.swing.table.TableColumn
+-dontwarn javax.swing.table.TableColumnModel
+-dontwarn javax.swing.table.TableModel
+-dontwarn javax.xml.bind.DatatypeConverter
+-dontwarn javax.xml.stream.Location
+-dontwarn javax.xml.stream.XMLInputFactory
+-dontwarn javax.xml.stream.XMLOutputFactory
+-dontwarn javax.xml.stream.XMLStreamException
+-dontwarn javax.xml.stream.XMLStreamReader
+-dontwarn javax.xml.stream.XMLStreamWriter
+-dontwarn net.sf.cglib.proxy.Callback
+-dontwarn net.sf.cglib.proxy.CallbackFilter
+-dontwarn net.sf.cglib.proxy.Enhancer
+-dontwarn net.sf.cglib.proxy.Factory
+-dontwarn net.sf.cglib.proxy.NoOp
+-dontwarn net.sf.cglib.proxy.Proxy
+-dontwarn nu.xom.Attribute
+-dontwarn nu.xom.Builder
+-dontwarn nu.xom.Document
+-dontwarn nu.xom.Element
+-dontwarn nu.xom.Elements
+-dontwarn nu.xom.Node
+-dontwarn nu.xom.ParentNode
+-dontwarn nu.xom.ParsingException
+-dontwarn nu.xom.Text
+-dontwarn nu.xom.ValidityException
+-dontwarn org.codehaus.jettison.AbstractXMLStreamWriter
+-dontwarn org.codehaus.jettison.mapped.Configuration
+-dontwarn org.codehaus.jettison.mapped.MappedNamespaceConvention
+-dontwarn org.codehaus.jettison.mapped.MappedXMLInputFactory
+-dontwarn org.codehaus.jettison.mapped.MappedXMLOutputFactory
+-dontwarn org.dom4j.Attribute
+-dontwarn org.dom4j.Branch
+-dontwarn org.dom4j.Document
+-dontwarn org.dom4j.DocumentException
+-dontwarn org.dom4j.DocumentFactory
+-dontwarn org.dom4j.Element
+-dontwarn org.dom4j.io.OutputFormat
+-dontwarn org.dom4j.io.SAXReader
+-dontwarn org.dom4j.io.XMLWriter
+-dontwarn org.dom4j.tree.DefaultElement
+-dontwarn org.jdom.Attribute
+-dontwarn org.jdom.Content
+-dontwarn org.jdom.DefaultJDOMFactory
+-dontwarn org.jdom.Document
+-dontwarn org.jdom.Element
+-dontwarn org.jdom.JDOMException
+-dontwarn org.jdom.JDOMFactory
+-dontwarn org.jdom.Text
+-dontwarn org.jdom.input.SAXBuilder
+-dontwarn org.jdom2.Attribute
+-dontwarn org.jdom2.Content
+-dontwarn org.jdom2.DefaultJDOMFactory
+-dontwarn org.jdom2.Document
+-dontwarn org.jdom2.Element
+-dontwarn org.jdom2.JDOMException
+-dontwarn org.jdom2.JDOMFactory
+-dontwarn org.jdom2.Text
+-dontwarn org.jdom2.input.SAXBuilder
+-dontwarn org.joda.time.DateTime
+-dontwarn org.joda.time.DateTimeZone
+-dontwarn org.joda.time.format.DateTimeFormatter
+-dontwarn org.joda.time.format.ISODateTimeFormat
+-dontwarn org.kxml2.io.KXmlParser
+-dontwarn org.xmlpull.mxp1.MXParser
 
-# Zxing QRCode ABI
--keep class com.google.zxing.* { *; }
--keep class com.google.zxing.common.BitMatrix { *; }
--keep class com.google.zxing.common.HybridBinarizer { *; }
--keep class com.google.zxing.qrcode.QRCodeReader { *; }
--keep class com.google.zxing.qrcode.QRCodeWriter { *; }
--keep class com.google.zxing.qrcode.decoder.ErrorCorrectionLevel { *; }
+-dontwarn com.kyant.backdrop.**
+-dontwarn com.kyant.capsule.**
+-dontwarn com.kyant.shapes.**
 
-# 站源直连系统 Toast 的框架层拦截（纯 Java 隐藏接口豁免）
--keep class org.lsposed.hiddenapibypass.** { *; }
--dontwarn dalvik.system.VMRuntime
+-assumenosideeffects class android.util.Log {
+    public static *** v(...);
+    public static *** d(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+    public static *** wtf(...);
+    public static *** println(...);
+}
+
+-assumenosideeffects class com.github.catvod.crawler.SpiderDebug {
+    public static *** log(...);
+}
+
+-assumenosideeffects class com.github.avbox.osc.util.AppLog {
+    public static *** d(...);
+    public static *** i(...);
+    public static *** e(...);
+    public static *** debugI(...);
+    public static *** longI(...);
+    public static *** longE(...);
+}
+
+-assumenosideeffects class com.undcover.freedom.pyramid.PyLog {
+    public static *** v(...);
+    public static *** d(...);
+    public static *** i(...);
+    public static *** w(...);
+    public static *** e(...);
+    public static *** V(...);
+    public static *** D(...);
+    public static *** I(...);
+    public static *** W(...);
+    public static *** E(...);
+    public static *** lc(...);
+    public static *** am(...);
+    public static *** fw(...);
+    public static *** nw(...);
+    *** longV(...);
+    *** longD(...);
+    *** longI(...);
+    *** longW(...);
+    *** longE(...);
+    *** getArgsStr(...);
+}
+
+-assumenosideeffects class com.undcover.freedom.pyramid.PyLog$Companion {
+    public *** v(...);
+    public *** d(...);
+    public *** i(...);
+    public *** w(...);
+    public *** e(...);
+    public *** V(...);
+    public *** D(...);
+    public *** I(...);
+    public *** W(...);
+    public *** E(...);
+    public *** lc(...);
+    public *** am(...);
+    public *** fw(...);
+    public *** nw(...);
+    *** longV(...);
+    *** longD(...);
+    *** longI(...);
+    *** longW(...);
+    *** longE(...);
+    *** getArgsStr(...);
+}
