@@ -32,7 +32,7 @@
 
 ## 构建
 
-本项目使用 Gradle Wrapper。日常验证使用 Debug 构建；未经明确授权不执行 Release 构建。
+本项目使用 Gradle Wrapper。日常验证使用 Debug 构建；未经明确授权不执行 Release 构建。仓库已配置 Android Debug GitHub Actions 工作流，在本分支后续推送时自动尝试编译。
 
 ```bash
 ./gradlew :app:assembleDebug
