@@ -32,10 +32,7 @@ jobs:
         run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
       - name: Install Android SDK components
         run: |
-          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018"
-      - name: Apply temporary API 36 CI compatibility override
-        run: |
-          sed -i 's/compileSdk = "37"/compileSdk = "36"/; s/compileSdkMinor = "2"/compileSdkMinor = "0"/; s/targetSdk = "37"/targetSdk = "36"/' gradle/libs.versions.toml
+          sdkmanager "platform-tools" "platforms;android-37" "build-tools;37.0.0" "ndk;27.2.12479018"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Make Gradle wrapper executable
