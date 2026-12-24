@@ -8,7 +8,7 @@
 - 上游基准：v1.4.5
 - 上游许可证：GNU AGPL-3.0，见 [LICENSE-AVBOX](LICENSE-AVBOX)
 - 第三方版权说明：见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
-- Android applicationId：`com.youhuyan.yingshicang`
+- Android applicationId：`com.youhuyan.yingshicang`（独立安装身份）
 - Android namespace：暂保留 `com.github.avbox.osc`，以兼容现有源码资源引用及动态加载组件的宿主契约；这不影响安装包使用独立 applicationId。
 - 应用显示名称：影视仓
 
@@ -23,11 +23,12 @@
 ## 迁移状态
 
 - [x] AVBox v1.4.5 完整源码已导入本分支。
-- [x] 建立独立 Android applicationId：`com.youhuyan.yingshicang`。
-- [x] 应用显示名称设为「影视仓」。
+- [x] 建立独立 Android applicationId：`com.youhuyan.yingshicang`，Debug APK 文件名为 `YingshiCang_debug.apk`。
+- [x] 简体中文、英文及繁体中文资源中的应用显示名称统一为「影视仓」。
+- [x] 增加 Android TV `LEANBACK_LAUNCHER` 启动入口，并将触屏硬件与 Leanback 功能声明为非必需。
 - [ ] 替换为用户指定的原版影视仓 LOGO（需核验原版图像来源，不能用 AVBox 图标冒充）。
-- [ ] 完成 Android TV 遥控器与 Leanback 启动入口适配。
-- [ ] 完成 Android Debug 构建与设备验证。
+- [ ] 完成 Android TV 遥控器焦点导航、返回键与大屏布局适配并实机验证。
+- [ ] 完成 Android Debug 构建与设备验证（当前 CI 正在验证 API 36 兼容构建；正式 compileSdk 仍以工程声明为准）。
 - [ ] 完成首次启动空白状态、JSON/多仓/直播源导入全流程验证。
 
 ## 构建
