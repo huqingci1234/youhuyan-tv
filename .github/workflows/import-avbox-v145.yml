@@ -64,5 +64,7 @@ jobs:
             git commit -m "chore: synchronize AVBox v1.4.5 source"
             git push origin HEAD:yingshicang-avbox
           fi
+      - name: Make Gradle wrapper executable
+        run: chmod +x ./gradlew
       - name: Assemble Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace --no-daemon --max-workers=2
