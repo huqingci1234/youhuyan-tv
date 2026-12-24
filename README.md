@@ -1,30 +1,42 @@
-# 影视仓（AVBox 迁移开发分支）
+# 影视仓
 
-本分支用于将开源项目 **AVBox（AudioVideoBox）** 作为「影视仓」的新开发底座。
+「影视仓」是基于 AVBox v1.4.5 开发的 Android 衍生应用。本分支为独立开发线，不影响仓库旧版 `main`。
 
-## 上游项目与许可证
+## 当前工程基线
 
-- 上游项目：AVBox（AudioVideoBox）
-- 上游仓库：https://github.com/XiaochangXu/AVBox
-- 选定基准版本：v1.4.5
-- 上游许可证：GNU Affero General Public License v3.0（AGPL-3.0）
-- 许可证副本：[LICENSE-AVBOX](LICENSE-AVBOX)
-- 第三方版权与迁移状态：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- 上游项目：[AVBox（AudioVideoBox）](https://github.com/XiaochangXu/AVBox)
+- 上游基准：v1.4.5
+- 上游许可证：GNU AGPL-3.0，见 [LICENSE-AVBOX](LICENSE-AVBOX)
+- 第三方版权说明：见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+- Android applicationId：`com.youhuyan.yingshicang`
+- Android namespace：暂保留 `com.github.avbox.osc`，以兼容现有源码资源引用及动态加载组件的宿主契约；这不影响安装包使用独立 applicationId。
+- 应用显示名称：影视仓
 
-AVBox 原作者及贡献者保留其原始代码和作品的权利。后续迁入源码时将保留原有版权、作者、许可证及出处声明，并对本项目修改注明日期。不得将上游作者或贡献者的工作标注为本项目原创。
+## 产品目标
 
-## 当前迁移状态
+- 面向 Android 手机与 Android TV，逐步完善遥控器焦点、电视启动入口和大屏布局。
+- 首次启动不预置影视内容、直播频道、节目单或第三方订阅接口。
+- 用户自行导入 JSON、多仓配置和直播源。
+- 配置与播放记录优先保存在设备本地，不依赖本项目自建影视资源后台。
+- 保留 AVBox 上游版权与许可声明；分发衍生版本时遵守 AGPL-3.0 对应源码提供等要求。
 
-**当前提交仅建立迁移分支及许可/版权说明。AVBox v1.4.5 完整源码尚未迁入，APK 构建与手机、电视设备验证尚未完成。**
+## 迁移状态
 
-后续代码迁入后，将依据 AGPL-3.0 维护对应源代码、许可证文本和适当的法律声明。分发二进制版本时，将同时提供许可证要求的对应源代码及获取方式。
+- [x] AVBox v1.4.5 完整源码已导入本分支。
+- [x] 建立独立 Android applicationId：`com.youhuyan.yingshicang`。
+- [x] 应用显示名称设为「影视仓」。
+- [ ] 替换为用户指定的原版影视仓 LOGO（需核验原版图像来源，不能用 AVBox 图标冒充）。
+- [ ] 完成 Android TV 遥控器与 Leanback 启动入口适配。
+- [ ] 完成 Android Debug 构建与设备验证。
+- [ ] 完成首次启动空白状态、JSON/多仓/直播源导入全流程验证。
 
-## 目标
+## 构建
 
-- 支持 Android 手机与 Android TV
-- 首次启动保持空白，由用户自行导入 JSON、多仓配置及直播源
-- 不预置影视内容、直播频道或第三方解析接口
-- 保留上游许可和版权信息，清晰标记本项目修改
+本项目使用 Gradle Wrapper。日常验证使用 Debug 构建；未经明确授权不执行 Release 构建。
+
+```bash
+./gradlew :app:assembleDebug
+```
 
 ## 上游链接
 
