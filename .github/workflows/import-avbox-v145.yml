@@ -1,92 +1,13 @@
-name: Import AVBox v1.4.5
-on:
-  push:
-    branches:
-      - yingshicang-avbox
-    paths:
-      - .github/workflows/import-avbox-v145.yml
-  workflow_dispatch:
-permissions:
-  contents: write
+name: Deprecated AVBox v1.4.5 Importer
+# Disabled intentionally.
+# The previous workflow downloaded a pinned archive and rsync --delete'd it
+# over the customized application. It could erase Youhuyan changes.
+# Do not add push/workflow_dispatch triggers until a verified upstream
+# baseline and non-destructive merge strategy are in place.
+on: {}
 jobs:
-  import-and-build:
+  retired:
+    if: false
     runs-on: ubuntu-latest
-    timeout-minutes: 90
     steps:
-      - name: Checkout target branch
-        uses: actions/checkout@v4
-        with:
-          ref: yingshicang-avbox
-          fetch-depth: 0
-      - name: Set up JDK 21
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - name: Set up Python 3.10 for Chaquopy
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.10'
-      - name: Configure Chaquopy build Python
-        shell: bash
-        run: echo "CHAQUOPY_BUILD_PYTHON=$(command -v python)" >> "$GITHUB_ENV"
-      - name: Add Android SDK tools to PATH
-        run: echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
-      - name: Install Android SDK components
-        run: |
-          sdkmanager "platform-tools" "platforms;android-37.2" "build-tools;37.0.0" "ndk;27.2.12479018"
-      - name: Back up 影视仓 customizations before upstream sync
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/yh-custom/res
-          cp app/build.gradle.kts /tmp/yh-custom/app-build.gradle.kts
-          cp app/src/main/AndroidManifest.xml /tmp/yh-custom/AndroidManifest.xml
-          cp app/src/main/res/values/strings.xml /tmp/yh-custom/strings.xml
-          cp app/src/main/res/values-en/strings.xml /tmp/yh-custom/strings-en.xml
-          cp app/src/main/res/values-b+zh+Hant/strings.xml /tmp/yh-custom/strings-zh-Hant.xml
-          cp -a app/src/main/res/mipmap-* /tmp/yh-custom/res/
-          cp settings.gradle.kts /tmp/settings.gradle.kts
-      - name: Download upstream source
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/avbox
-          curl -fL https://codeload.github.com/XiaochangXu/AVBox/tar.gz/refs/tags/v1.4.5 -o /tmp/avbox.tar.gz
-          tar -xzf /tmp/avbox.tar.gz -C /tmp/avbox --strip-components=1
-      - name: Import source and preserve project files
-        shell: bash
-        run: |
-          set -euo pipefail
-          cp README.md /tmp/README.youhuyan.md
-          cp LICENSE-AVBOX /tmp/LICENSE-AVBOX
-          cp THIRD_PARTY_NOTICES.md /tmp/THIRD_PARTY_NOTICES.md
-          cp settings.gradle.kts /tmp/settings.gradle.kts
-          rsync -a --delete --exclude='.git/' --exclude='.github/workflows/' /tmp/avbox/ ./
-          cp /tmp/README.youhuyan.md README.md
-          cp /tmp/LICENSE-AVBOX LICENSE-AVBOX
-          cp /tmp/THIRD_PARTY_NOTICES.md THIRD_PARTY_NOTICES.md
-          cp /tmp/settings.gradle.kts settings.gradle.kts
-          cp /tmp/yh-custom/app-build.gradle.kts app/build.gradle.kts
-          cp /tmp/yh-custom/AndroidManifest.xml app/src/main/AndroidManifest.xml
-          cp /tmp/yh-custom/strings.xml app/src/main/res/values/strings.xml
-          cp /tmp/yh-custom/strings-en.xml app/src/main/res/values-en/strings.xml
-          cp /tmp/yh-custom/strings-zh-Hant.xml app/src/main/res/values-b+zh+Hant/strings.xml
-          cp -a /tmp/yh-custom/res/mipmap-* app/src/main/res/
-      - name: Commit imported source if changed
-        shell: bash
-        run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "Source is already synchronized"
-          else
-            git commit -m "chore: synchronize AVBox v1.4.5 source"
-            git push origin HEAD:yingshicang-avbox
-          fi
-      - name: Make Gradle wrapper executable
-        run: chmod +x ./gradlew
-      - name: Assemble Debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace --no-daemon --max-workers=2
+      - run: echo "This unsafe importer is retired. Use the safe upstream updater."
