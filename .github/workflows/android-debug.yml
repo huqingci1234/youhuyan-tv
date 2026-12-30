@@ -37,13 +37,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: Assemble Mobile and TV Debug APKs
-        run: ./gradlew :app:assembleMobileDebug :app:assembleTvDebug --stacktrace --no-daemon --max-workers=2
+      - name: Assemble Mobile, TV and Hisense Debug APKs
+        run: ./gradlew :app:assembleMobileDebug :app:assembleTvDebug :app:assembleHisenseDebug --stacktrace --no-daemon --max-workers=2
       - name: Upload Mobile Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: yingshicang-mobile-debug
           path: app/build/outputs/apk/mobile/debug/YingshiCang_debug.apk
+          if-no-files-found: error
+      - name: Upload Hisense Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yingshicang-hisense-debug
+          path: app/build/outputs/apk/hisense/debug/YingshiCang_hisenseDebug.apk
           if-no-files-found: error
       - name: Upload TV Debug APK
         uses: actions/upload-artifact@v4

@@ -23,6 +23,11 @@ android {
             applicationIdSuffix = ".tv"
             versionNameSuffix = "-tv"
         }
+        create("hisense") {
+            dimension = "edition"
+            applicationIdSuffix = ".hisense"
+            versionNameSuffix = "-hisense"
+        }
     }
 
     defaultConfig {
