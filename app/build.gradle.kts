@@ -16,8 +16,8 @@ android {
         applicationId = "com.youhuyan.yingshicang"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 47
+        versionName = "1.4.7"
         multiDexEnabled = true
         ndk {
             abiFilters += setOf("arm64-v8a")
