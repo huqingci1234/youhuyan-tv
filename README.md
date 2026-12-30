@@ -1,11 +1,12 @@
 # 影视仓
 
-「影视仓」是基于 AVBox v1.4.5 开发的 Android 衍生应用。本分支为独立开发线，不影响仓库旧版 `main`。
+「影视仓」是基于 AVBox v1.4.7 上游代码更新的 Android 衍生应用。本分支为独立开发线，不影响仓库旧版 `main`。
 
 ## 当前工程基线
 
 - 上游项目：[AVBox（AudioVideoBox）](https://github.com/XiaochangXu/AVBox)
-- 上游基准：v1.4.5
+- 当前上游基准：v1.4.7
+- 本次更新采用逐文件对照；保留尤湖沿 applicationId、品牌资源、Android TV 声明及设置页定制
 - 上游许可证：GNU AGPL-3.0，见 [LICENSE-AVBOX](LICENSE-AVBOX)
 - 第三方版权说明：见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
 - Android applicationId：`com.youhuyan.yingshicang`（独立安装身份）
@@ -22,7 +23,7 @@
 
 ## 迁移状态
 
-- [x] AVBox v1.4.5 完整源码已导入本分支。
+- [x] 已对照 AVBox v1.4.7 上游源码；上游核心源码文件与本分支一致，保留尤湖沿定制文件并更新应用版本标识。
 - [x] 建立独立 Android applicationId：`com.youhuyan.yingshicang`，Debug APK 文件名为 `YingshiCang_debug.apk`。
 - [x] 简体中文、英文及繁体中文资源中的应用显示名称统一为「影视仓」。
 - [x] 增加 Android TV `LEANBACK_LAUNCHER` 启动入口，并将触屏硬件与 Leanback 功能声明为非必需。
@@ -42,5 +43,5 @@
 ## 上游链接
 
 - [AVBox 源码仓库](https://github.com/XiaochangXu/AVBox)
-- [AVBox v1.4.5 发布页](https://github.com/XiaochangXu/AVBox/releases/tag/v1.4.5)
+- [AVBox v1.4.7 发布页](https://github.com/XiaochangXu/AVBox/releases/tag/v1.4.7)
 - [GNU AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html)
