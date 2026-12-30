@@ -37,11 +37,17 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
       - name: Make Gradle wrapper executable
         run: chmod +x ./gradlew
-      - name: Assemble Debug APK
-        run: ./gradlew :app:assembleDebug --stacktrace --no-daemon --max-workers=2
-      - name: Upload Debug APK
+      - name: Assemble Mobile and TV Debug APKs
+        run: ./gradlew :app:assembleMobileDebug :app:assembleTvDebug --stacktrace --no-daemon --max-workers=2
+      - name: Upload Mobile Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: yingshicang-debug-api36-smoke
-          path: app/build/outputs/apk/debug/*.apk
+          name: yingshicang-mobile-debug
+          path: app/build/outputs/apk/mobile/debug/YingshiCang_debug.apk
+          if-no-files-found: error
+      - name: Upload TV Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: yingshicang-tv-debug
+          path: app/build/outputs/apk/tv/debug/YingshiCang_tvDebug.apk
           if-no-files-found: error

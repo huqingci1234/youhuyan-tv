@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.avbox.osc.BuildConfig
 import com.github.avbox.osc.R
 import com.github.avbox.osc.bean.Movie
 import com.github.avbox.osc.bean.MovieSort
@@ -159,6 +160,12 @@ fun HomePage(
     val pageLoading by vm.pageLoading.collectAsStateWithLifecycle()
     val sortLoadFailed by vm.sortLoadFailed.collectAsStateWithLifecycle()
     val homeLayout by vm.homeLayout.collectAsStateWithLifecycle()
+    val tvMode = BuildConfig.FLAVOR == "tv"
+    LaunchedEffect(tvMode) {
+        if (tvMode && vm.homeLayout.value != HomeLayout.Horizontal) {
+            vm.setHomeLayout(HomeLayout.Horizontal)
+        }
+    }
     LaunchedEffect(homeLayout) { vm.onLayoutChanged() }
     LaunchedEffect(vm) {
         vm.pageErrorEvents.collect { msg ->

@@ -3,6 +3,7 @@ package com.github.avbox.osc.ui
 import android.os.Build
 import androidx.compose.ui.platform.ComposeView
 import androidx.core.view.WindowCompat
+import com.github.avbox.osc.BuildConfig
 import com.github.avbox.osc.R
 import com.github.avbox.osc.data.settings.ThemeSettingsStore
 import com.github.avbox.osc.ui.base.BaseActivity
@@ -44,7 +45,7 @@ class MainActivity : BaseActivity() {
         PermissionHelper.requestNotificationIfNeeded(this)
         findViewById<ComposeView>(R.id.compose_view).setContent {
             AppThemeHost {
-                MainScreen()
+                MainScreen(tvMode = BuildConfig.FLAVOR == "tv")
             }
         }
     }

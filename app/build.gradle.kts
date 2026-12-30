@@ -12,6 +12,19 @@ android {
     compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
     ndkVersion = libs.versions.ndk.get()
 
+    flavorDimensions += "edition"
+
+    productFlavors {
+        create("mobile") {
+            dimension = "edition"
+        }
+        create("tv") {
+            dimension = "edition"
+            applicationIdSuffix = ".tv"
+            versionNameSuffix = "-tv"
+        }
+    }
+
     defaultConfig {
         applicationId = "com.youhuyan.yingshicang"
         minSdk = libs.versions.minSdk.get().toInt()
@@ -102,7 +115,12 @@ kotlin {
 androidComponents {
     onVariants { variant ->
         variant.outputs.forEach { output ->
-            output.outputFileName.set("YingshiCang_${variant.buildType}.apk")
+            val apkName = if (variant.flavorName == "mobile") {
+                "YingshiCang_${variant.buildType}.apk"
+            } else {
+                "YingshiCang_${variant.name}.apk"
+            }
+            output.outputFileName.set(apkName)
         }
     }
 }

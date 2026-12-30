@@ -44,6 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusGroup
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -96,11 +97,11 @@ private enum class AppTab(val labelRes: StringResource, val icon: DrawableResour
 }
 
 @Composable
-fun MainScreen() {
+fun MainScreen(tvMode: Boolean = false) {
     LaunchedEffect(Unit) { AppBootstrap.start() }
     val boot by AppBootstrap.state.collectAsState()
     Box(modifier = Modifier.fillMaxSize()) {
-        MainContent()
+        MainContent(tvMode)
         if (boot is AppBootstrap.Boot.Error) {
             BootErrorDialog((boot as AppBootstrap.Boot.Error).msg)
         }
@@ -130,7 +131,7 @@ private fun BootErrorDialog(msg: String) {
 }
 
 @Composable
-private fun MainContent() {
+private fun MainContent(tvMode: Boolean) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val pagerState = rememberPagerState(pageCount = { AppTab.entries.size })
@@ -373,6 +374,7 @@ private fun MainContent() {
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .fillMaxHeight()
+                            .focusGroup()
                             .windowInsetsPadding(WindowInsets.systemBars),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {

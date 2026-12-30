@@ -61,7 +61,7 @@ jobs:
           printf '%s' "$KEYSTORE_B64" | base64 --decode > .key/app-release.jks
           test -s .key/app-release.jks
           keytool -list -keystore .key/app-release.jks -storepass "$STORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null
-      - name: Assemble signed Release APK
+      - name: Assemble signed Mobile and TV Release APKs
         timeout-minutes: 50
         env:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
@@ -69,17 +69,20 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          bash ./gradlew :app:assembleRelease --no-daemon --max-workers=2 --stacktrace --console=plain \
+          bash ./gradlew :app:assembleMobileRelease :app:assembleTvRelease --no-daemon --max-workers=2 --stacktrace --console=plain \
             -PRELEASE_STORE_FILE=.key/app-release.jks \
             -PRELEASE_STORE_PASSWORD="$STORE_PASSWORD" \
             -PRELEASE_KEY_ALIAS="$KEY_ALIAS" \
             -PRELEASE_KEY_PASSWORD="$KEY_PASSWORD"
-          test -s app/build/outputs/apk/release/YingshiCang_release.apk
-      - name: Upload signed Release APK
+          test -s app/build/outputs/apk/mobile/release/YingshiCang_release.apk
+          test -s app/build/outputs/apk/tv/release/YingshiCang_tvRelease.apk
+      - name: Upload signed Release APKs
         uses: actions/upload-artifact@v4
         with:
-          name: yingshicang-release
-          path: app/build/outputs/apk/release/YingshiCang_release.apk
+          name: yingshicang-release-apks
+          path: |
+            app/build/outputs/apk/mobile/release/YingshiCang_release.apk
+            app/build/outputs/apk/tv/release/YingshiCang_tvRelease.apk
           if-no-files-found: error
       - name: Publish versioned GitHub Release
         if: github.ref == 'refs/heads/yingshicang-avbox' || startsWith(github.ref, 'refs/tags/')
@@ -88,5 +91,7 @@ jobs:
           tag_name: v${{ steps.version.outputs.name }}
           target_commitish: ${{ github.sha }}
           name: 影视仓 v${{ steps.version.outputs.name }}
-          files: app/build/outputs/apk/release/YingshiCang_release.apk
+          files: |
+            app/build/outputs/apk/mobile/release/YingshiCang_release.apk
+            app/build/outputs/apk/tv/release/YingshiCang_tvRelease.apk
           generate_release_notes: true
