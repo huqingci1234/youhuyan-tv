@@ -69,11 +69,7 @@ jobs:
           STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
         run: |
           set -euo pipefail
-          bash ./gradlew :app:assembleMobileRelease :app:assembleTvRelease :app:assembleHisenseRelease --no-daemon --max-workers=2 --stacktrace --console=plain \
-            -PRELEASE_STORE_FILE=.key/app-release.jks \
-            -PRELEASE_STORE_PASSWORD="$STORE_PASSWORD" \
-            -PRELEASE_KEY_ALIAS="$KEY_ALIAS" \
-            -PRELEASE_KEY_PASSWORD="$KEY_PASSWORD"
+          bash ./gradlew :app:assembleMobileRelease :app:assembleTvRelease :app:assembleHisenseRelease --no-daemon --max-workers=2 --stacktrace --console=plain -PRELEASE_STORE_FILE=.key/app-release.jks -PRELEASE_STORE_PASSWORD="$STORE_PASSWORD" -PRELEASE_KEY_ALIAS="$KEY_ALIAS" -PRELEASE_KEY_PASSWORD="$KEY_PASSWORD"
           test -s app/build/outputs/apk/mobile/release/YingshiCang_release.apk
           test -s app/build/outputs/apk/tv/release/YingshiCang_tvRelease.apk
           test -s app/build/outputs/apk/hisense/release/YingshiCang_hisenseRelease.apk
@@ -96,4 +92,5 @@ jobs:
           files: |
             app/build/outputs/apk/mobile/release/YingshiCang_release.apk
             app/build/outputs/apk/tv/release/YingshiCang_tvRelease.apk
+            app/build/outputs/apk/hisense/release/YingshiCang_hisenseRelease.apk
           generate_release_notes: true
