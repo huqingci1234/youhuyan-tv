@@ -44,7 +44,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusGroup
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -374,7 +373,6 @@ private fun MainContent(tvMode: Boolean) {
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .fillMaxHeight()
-                            .focusGroup()
                             .windowInsetsPadding(WindowInsets.systemBars),
                         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     ) {
