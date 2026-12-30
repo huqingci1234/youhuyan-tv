@@ -1,0 +1,65 @@
+name: Check AVBox Upstream Release
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  check-upstream:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout Youhuyan branch
+        uses: actions/checkout@v4
+        with:
+          ref: yingshicang-avbox
+
+      - name: Check latest stable AVBox release
+        id: upstream
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api repos/XiaochangXu/AVBox/releases/latest > /tmp/avbox-latest.json
+          tag="$(jq -r '.tag_name' /tmp/avbox-latest.json)"
+          name="$(jq -r '.name // .tag_name' /tmp/avbox-latest.json)"
+          published="$(jq -r '.published_at // "unknown"' /tmp/avbox-latest.json)"
+          url="$(jq -r '.html_url' /tmp/avbox-latest.json)"
+          prerelease="$(jq -r '.prerelease' /tmp/avbox-latest.json)"
+          if [ "$prerelease" != "false" ]; then
+            echo "::error::GitHub latest endpoint returned a prerelease; refusing to treat it as stable."
+            exit 1
+          fi
+          {
+            echo "tag=$tag"
+            echo "name=$name"
+            echo "published=$published"
+            echo "url=$url"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "# AVBox upstream release check"
+            echo
+            echo "- Latest stable release: **$name** (`$tag`)"
+            echo "- Published: $published"
+            echo "- Release: $url"
+            echo
+            echo "This workflow is read-only. It does not copy, merge, overwrite, build, or publish upstream code."
+            echo "The Youhuyan source baseline is not yet verified; automatic source synchronization remains blocked until a safe merge plan is validated."
+            echo
+            echo "## Release notes"
+            jq -r '.body // "No release notes supplied."' /tmp/avbox-latest.json
+          } >> "$GITHUB_STEP_SUMMARY"
+          cp /tmp/avbox-latest.json avbox-upstream-latest.json
+
+      - name: Save release metadata report
+        uses: actions/upload-artifact@v4
+        with:
+          name: avbox-upstream-release-check
+          path: avbox-upstream-latest.json
+          if-no-files-found: error
+          retention-days: 30
